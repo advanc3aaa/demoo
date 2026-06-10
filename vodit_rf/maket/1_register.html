@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=390px, initial-scale=1.0">
+<title>Регистрация — Водить.РФ</title>
+<style>
+  /* =====================================================
+     ЦВЕТОВАЯ СХЕМА — Водить.РФ (морской синий)
+     --dark:        #0B1F35  — основной фон телефона
+     --card:        #122845  — фон карточек и шапки
+     --surface:     #1A3555  — фон полей ввода
+     --border:      #2A4A6A  — рамки и разделители
+     --accent:      #4DA8DA  — акцентный синий (кнопки)
+     --accent-light:#7ECBFF  — светлый синий (заголовки)
+     --text:        #E8F4FF  — основной текст
+     --muted:       #607D9A  — вторичный текст
+     --error:       #E07070  — ошибки
+     --success:     #6DBF9E  — успех
+     --html-bg:     #050F1A  — фон страницы вокруг телефона
+     ===================================================== */
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    background: #050F1A;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px 0;
+  }
+
+  body {
+    width: 390px;
+    min-height: 844px;
+    background: #0B1F35;
+    color: #E8F4FF;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    border: 1px solid #2A4A6A;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Шапка */
+  .header {
+    background: #122845;
+    border-bottom: 1px solid #2A4A6A;
+    padding: 28px 24px 20px;
+    text-align: center;
+    flex-shrink: 0;
+    border-radius: 16px 16px 0 0;
+  }
+  .header-logo {
+    font-size: 22px;
+    font-weight: 800;
+    color: #7ECBFF;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .header-logo span { color: #4DA8DA; }
+  .header p {
+    font-size: 11px;
+    color: #607D9A;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  /* Прокрутка */
+  .scroll-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 20px 32px;
+  }
+  .scroll-content::-webkit-scrollbar { width: 3px; }
+  .scroll-content::-webkit-scrollbar-thumb { background: #2A4A6A; border-radius: 10px; }
+
+  /* Секции */
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #4DA8DA;
+    margin: 18px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #2A4A6A;
+  }
+  .section-label:first-child { margin-top: 0; }
+
+  /* Поле ввода */
+  .field { margin-bottom: 4px; }
+  .field label {
+    display: block;
+    font-size: 11px;
+    color: #607D9A;
+    margin-bottom: 5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  /* Обёртка поля с иконкой */
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .input-icon {
+    position: absolute;
+    left: 11px;
+    font-size: 14px;
+    color: #607D9A;
+    pointer-events: none;
+  }
+  .input-wrap input {
+    width: 100%;
+    background: #1A3555;
+    border: 1.5px solid #2A4A6A;
+    border-radius: 10px;
+    padding: 11px 36px 11px 34px;
+    color: #E8F4FF;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .input-wrap input::placeholder { color: #3A5878; }
+  .input-wrap input:focus { border-color: #4DA8DA; }
+  /* Индикатор валидации */
+  .valid-icon {
+    position: absolute;
+    right: 11px;
+    font-size: 14px;
+    display: none;
+  }
+  .valid-icon.ok  { color: #6DBF9E; display: block; }
+  .valid-icon.err { color: #E07070; display: block; }
+
+  /* Подсказка под полем */
+  .hint {
+    font-size: 11px;
+    margin-top: 4px;
+    padding-left: 2px;
+    min-height: 16px;
+    transition: color 0.2s;
+  }
+  .hint.error   { color: #E07070; }
+  .hint.success { color: #6DBF9E; }
+  .hint.default { color: #3A5878; }
+
+  /* Кнопка */
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #1A5276, #2E86C1);
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 20px;
+    letter-spacing: 0.3px;
+    transition: opacity 0.2s;
+  }
+  .btn-primary:active { opacity: 0.85; }
+
+  /* Ссылка внизу */
+  .bottom-link {
+    text-align: center;
+    font-size: 13px;
+    color: #607D9A;
+    margin-top: 16px;
+  }
+  .bottom-link a {
+    color: #4DA8DA;
+    font-weight: 600;
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">⚓ Водить<span>.РФ</span></div>
+  <p>Курсы вождения речного транспорта</p>
+</div>
+
+<div class="scroll-content">
+
+  <div class="section-label">Данные для входа</div>
+
+  <!-- Логин -->
+  <div class="field">
+    <label for="reg-login">Логин</label>
+    <div class="input-wrap">
+      <span class="input-icon">👤</span>
+      <input type="text" id="reg-login" placeholder="Только латиница и цифры (6–20 символов)"
+             oninput="validateLogin(this)">
+      <span class="valid-icon" id="vi-login"></span>
+    </div>
+    <div class="hint default" id="hint-login">Минимум 6 символов, латиница и цифры</div>
+  </div>
+
+  <!-- Пароль -->
+  <div class="field">
+    <label for="reg-pass">Пароль</label>
+    <div class="input-wrap">
+      <span class="input-icon">🔒</span>
+      <input type="password" id="reg-pass" placeholder="Минимум 8 символов"
+             oninput="validatePass(this)">
+      <span class="valid-icon" id="vi-pass"></span>
+    </div>
+    <div class="hint default" id="hint-pass">Не менее 8 символов</div>
+  </div>
+
+  <div class="section-label">Персональные данные</div>
+
+  <!-- Фамилия -->
+  <div class="field">
+    <label for="reg-lname">Фамилия</label>
+    <div class="input-wrap">
+      <span class="input-icon">✏️</span>
+      <input type="text" id="reg-lname" placeholder="Иванов"
+             oninput="validateCyrillic(this,'vi-lname','hint-lname')">
+      <span class="valid-icon" id="vi-lname"></span>
+    </div>
+    <div class="hint default" id="hint-lname">Только кириллица</div>
+  </div>
+
+  <!-- Имя -->
+  <div class="field">
+    <label for="reg-fname">Имя</label>
+    <div class="input-wrap">
+      <span class="input-icon">✏️</span>
+      <input type="text" id="reg-fname" placeholder="Иван"
+             oninput="validateCyrillic(this,'vi-fname','hint-fname')">
+      <span class="valid-icon" id="vi-fname"></span>
+    </div>
+    <div class="hint default" id="hint-fname">Только кириллица</div>
+  </div>
+
+  <!-- Отчество -->
+  <div class="field">
+    <label for="reg-mname">Отчество</label>
+    <div class="input-wrap">
+      <span class="input-icon">✏️</span>
+      <input type="text" id="reg-mname" placeholder="Иванович"
+             oninput="validateCyrillic(this,'vi-mname','hint-mname')">
+      <span class="valid-icon" id="vi-mname"></span>
+    </div>
+    <div class="hint default" id="hint-mname">Только кириллица</div>
+  </div>
+
+  <!-- Дата рождения -->
+  <div class="field">
+    <label for="reg-bdate">Дата рождения</label>
+    <div class="input-wrap">
+      <span class="input-icon">📅</span>
+      <input type="date" id="reg-bdate" oninput="validateBdate(this)">
+      <span class="valid-icon" id="vi-bdate"></span>
+    </div>
+    <div class="hint default" id="hint-bdate">Дата рождения</div>
+  </div>
+
+  <div class="section-label">Контактные данные</div>
+
+  <!-- Телефон -->
+  <div class="field">
+    <label for="reg-phone">Телефон</label>
+    <div class="input-wrap">
+      <span class="input-icon">📞</span>
+      <input type="text" id="reg-phone" placeholder="8(ХХХ)ХХХ-ХХ-ХХ"
+             oninput="validatePhone(this)" maxlength="15">
+      <span class="valid-icon" id="vi-phone"></span>
+    </div>
+    <div class="hint default" id="hint-phone">Формат: 8(ХХХ)ХХХ-ХХ-ХХ</div>
+  </div>
+
+  <!-- E-mail -->
+  <div class="field">
+    <label for="reg-email">E-mail</label>
+    <div class="input-wrap">
+      <span class="input-icon">✉️</span>
+      <input type="email" id="reg-email" placeholder="example@mail.ru"
+             oninput="validateEmail(this)">
+      <span class="valid-icon" id="vi-email"></span>
+    </div>
+    <div class="hint default" id="hint-email">Введите корректный e-mail</div>
+  </div>
+
+  <button class="btn-primary" onclick="doRegister()">Зарегистрироваться</button>
+
+  <div class="bottom-link">
+    Уже есть аккаунт? <a href="2_login.html">Войти</a>
+  </div>
+
+</div>
+
+<script>
+/* ===== Валидация логина ===== */
+function validateLogin(inp) {
+  const v = inp.value;
+  const vi = document.getElementById('vi-login');
+  const h  = document.getElementById('hint-login');
+  if (v.length === 0) {
+    vi.className = 'valid-icon'; h.className = 'hint default';
+    h.textContent = 'Минимум 6 символов, латиница и цифры'; return;
+  }
+  if (/^[a-zA-Z0-9]{6,20}$/.test(v)) {
+    vi.className = 'valid-icon ok'; vi.textContent = '✓';
+    h.className = 'hint success'; h.textContent = 'Логин доступен';
+  } else {
+    vi.className = 'valid-icon err'; vi.textContent = '✗';
+    h.className = 'hint error';
+    h.textContent = v.length < 6 ? 'Слишком короткий (минимум 6)' : 'Только латиница и цифры';
+  }
+}
+
+/* ===== Валидация пароля ===== */
+function validatePass(inp) {
+  const v = inp.value;
+  const vi = document.getElementById('vi-pass');
+  const h  = document.getElementById('hint-pass');
+  if (v.length === 0) {
+    vi.className = 'valid-icon'; h.className = 'hint default';
+    h.textContent = 'Не менее 8 символов'; return;
+  }
+  if (v.length >= 8) {
+    vi.className = 'valid-icon ok'; vi.textContent = '✓';
+    h.className = 'hint success'; h.textContent = 'Пароль надёжный';
+  } else {
+    vi.className = 'valid-icon err'; vi.textContent = '✗';
+    h.className = 'hint error'; h.textContent = `Ещё ${8 - v.length} символа(-ов)`;
+  }
+}
+
+/* ===== Валидация кириллицы ===== */
+function validateCyrillic(inp, viId, hId) {
+  const v = inp.value;
+  const vi = document.getElementById(viId);
+  const h  = document.getElementById(hId);
+  if (v.length === 0) {
+    vi.className = 'valid-icon'; h.className = 'hint default';
+    h.textContent = 'Только кириллица'; return;
+  }
+  if (/^[А-Яа-яЁё\-]+$/.test(v)) {
+    vi.className = 'valid-icon ok'; vi.textContent = '✓';
+    h.className = 'hint success'; h.textContent = '✓';
+  } else {
+    vi.className = 'valid-icon err'; vi.textContent = '✗';
+    h.className = 'hint error'; h.textContent = 'Только русские буквы';
+  }
+}
+
+/* ===== Валидация даты рождения ===== */
+function validateBdate(inp) {
+  const v = inp.value;
+  const vi = document.getElementById('vi-bdate');
+  const h  = document.getElementById('hint-bdate');
+  if (!v) { vi.className = 'valid-icon'; h.className = 'hint default'; h.textContent = 'Дата рождения'; return; }
+  const d = new Date(v);
+  const age = (new Date() - d) / (365.25 * 24 * 3600 * 1000);
+  if (age >= 14) {
+    vi.className = 'valid-icon ok'; vi.textContent = '✓';
+    h.className = 'hint success'; h.textContent = '✓';
+  } else {
+    vi.className = 'valid-icon err'; vi.textContent = '✗';
+    h.className = 'hint error'; h.textContent = 'Вам должно быть не менее 14 лет';
+  }
+}
+
+/* ===== Валидация телефона ===== */
+function validatePhone(inp) {
+  const v = inp.value;
+  const vi = document.getElementById('vi-phone');
+  const h  = document.getElementById('hint-phone');
+  if (v.length === 0) {
+    vi.className = 'valid-icon'; h.className = 'hint default';
+    h.textContent = 'Формат: 8(ХХХ)ХХХ-ХХ-ХХ'; return;
+  }
+  if (/^8\(\d{3}\)\d{3}-\d{2}-\d{2}$/.test(v)) {
+    vi.className = 'valid-icon ok'; vi.textContent = '✓';
+    h.className = 'hint success'; h.textContent = 'Формат верный';
+  } else {
+    vi.className = 'valid-icon err'; vi.textContent = '✗';
+    h.className = 'hint error'; h.textContent = 'Нужен формат 8(ХХХ)ХХХ-ХХ-ХХ';
+  }
+}
+
+/* ===== Валидация e-mail ===== */
+function validateEmail(inp) {
+  const v = inp.value;
+  const vi = document.getElementById('vi-email');
+  const h  = document.getElementById('hint-email');
+  if (v.length === 0) {
+    vi.className = 'valid-icon'; h.className = 'hint default';
+    h.textContent = 'Введите корректный e-mail'; return;
+  }
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+    vi.className = 'valid-icon ok'; vi.textContent = '✓';
+    h.className = 'hint success'; h.textContent = 'E-mail корректный';
+  } else {
+    vi.className = 'valid-icon err'; vi.textContent = '✗';
+    h.className = 'hint error'; h.textContent = 'Неверный формат e-mail';
+  }
+}
+
+/* ===== Регистрация ===== */
+function doRegister() {
+  const login = document.getElementById('reg-login').value;
+  const pass  = document.getElementById('reg-pass').value;
+  const lname = document.getElementById('reg-lname').value;
+  const fname = document.getElementById('reg-fname').value;
+  const mname = document.getElementById('reg-mname').value;
+  const bdate = document.getElementById('reg-bdate').value;
+  const phone = document.getElementById('reg-phone').value;
+  const email = document.getElementById('reg-email').value;
+
+  const loginOk = /^[a-zA-Z0-9]{6,20}$/.test(login);
+  const passOk  = pass.length >= 8;
+  const cyrOk   = v => /^[А-Яа-яЁё\-]+$/.test(v);
+  const phoneOk = /^8\(\d{3}\)\d{3}-\d{2}-\d{2}$/.test(phone);
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+  if (!loginOk || !passOk || !cyrOk(lname) || !cyrOk(fname) || !cyrOk(mname) || !bdate || !phoneOk || !emailOk) {
+    // Принудительная валидация всех полей
+    validateLogin(document.getElementById('reg-login'));
+    validatePass(document.getElementById('reg-pass'));
+    validateCyrillic(document.getElementById('reg-lname'),'vi-lname','hint-lname');
+    validateCyrillic(document.getElementById('reg-fname'),'vi-fname','hint-fname');
+    validateCyrillic(document.getElementById('reg-mname'),'vi-mname','hint-mname');
+    validateBdate(document.getElementById('reg-bdate'));
+    validatePhone(document.getElementById('reg-phone'));
+    validateEmail(document.getElementById('reg-email'));
+    return;
+  }
+
+  // Проверка уникальности логина
+  const users = JSON.parse(localStorage.getItem('vr_users') || '[]');
+  if (users.find(u => u.username === login)) {
+    const h = document.getElementById('hint-login');
+    h.className = 'hint error'; h.textContent = 'Пользователь с таким логином уже существует';
+    document.getElementById('vi-login').className = 'valid-icon err';
+    document.getElementById('vi-login').textContent = '✗';
+    return;
+  }
+
+  users.push({ username: login, password: pass, last_name: lname, first_name: fname,
+               middle_name: mname, birth_date: bdate, phone, email, role_id: 2 });
+  localStorage.setItem('vr_users', JSON.stringify(users));
+  window.location.href = '2_login.html';
+}
+</script>
+</body>
+</html>
