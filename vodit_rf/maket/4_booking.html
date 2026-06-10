@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=390px, initial-scale=1.0">
+<title>Новая заявка — Водить.РФ</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    background: #050F1A;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px 0;
+  }
+
+  body {
+    width: 390px;
+    min-height: 844px;
+    background: #0B1F35;
+    color: #E8F4FF;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    border: 1px solid #2A4A6A;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Шапка */
+  .topbar {
+    background: #122845;
+    border-bottom: 1px solid #2A4A6A;
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 10px;
+    flex-shrink: 0; border-radius: 16px 16px 0 0;
+  }
+  .back-btn {
+    background: transparent; border: 1px solid #2A4A6A;
+    border-radius: 8px; color: #4DA8DA; padding: 5px 10px;
+    font-size: 14px; cursor: pointer; text-decoration: none;
+  }
+  .topbar-logo { font-size: 16px; font-weight: 700; color: #7ECBFF; }
+
+  /* Контент */
+  .scroll-content {
+    flex: 1; overflow-y: auto; padding: 20px 20px 32px;
+  }
+  .scroll-content::-webkit-scrollbar { width: 3px; }
+  .scroll-content::-webkit-scrollbar-thumb { background: #2A4A6A; border-radius: 10px; }
+
+  /* Заголовок */
+  .page-title {
+    font-size: 20px; font-weight: 800; color: #7ECBFF;
+    margin-bottom: 4px;
+  }
+  .page-sub { font-size: 12px; color: #607D9A; margin-bottom: 20px; }
+
+  /* Карточки выбора транспорта */
+  .transport-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px; margin-bottom: 20px;
+  }
+  .transport-card {
+    background: #122845; border: 2px solid #2A4A6A;
+    border-radius: 12px; padding: 14px 8px;
+    text-align: center; cursor: pointer; transition: 0.2s;
+  }
+  .transport-card.selected {
+    border-color: #4DA8DA;
+    background: rgba(77,168,218,0.1);
+  }
+  .transport-card .tc-icon { font-size: 28px; margin-bottom: 6px; }
+  .transport-card .tc-name { font-size: 11px; font-weight: 600; color: #E8F4FF; }
+  .transport-card .tc-sub  { font-size: 10px; color: #607D9A; margin-top: 2px; }
+
+  /* Разделитель */
+  .section-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: #4DA8DA;
+    margin: 16px 0 12px; padding-bottom: 6px;
+    border-bottom: 1px solid #2A4A6A;
+  }
+
+  /* Поле */
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block; font-size: 11px; color: #607D9A;
+    font-weight: 600; margin-bottom: 5px;
+  }
+  .input-wrap { position: relative; }
+  .input-icon {
+    position: absolute; left: 11px; top: 50%;
+    transform: translateY(-50%); font-size: 14px;
+    color: #607D9A; pointer-events: none;
+  }
+  .input-wrap input,
+  .input-wrap select {
+    width: 100%; background: #1A3555;
+    border: 1.5px solid #2A4A6A; border-radius: 10px;
+    padding: 12px 12px 12px 36px; color: #E8F4FF;
+    font-size: 14px; outline: none; transition: border-color 0.2s;
+    -webkit-appearance: none; appearance: none;
+  }
+  .input-wrap input::placeholder { color: #3A5878; }
+  .input-wrap input:focus,
+  .input-wrap select:focus { border-color: #4DA8DA; }
+  .input-wrap.err input,
+  .input-wrap.err select { border-color: #E07070; }
+
+  /* Стрелка у select */
+  .select-arrow {
+    position: absolute; right: 12px; top: 50%;
+    transform: translateY(-50%); color: #607D9A;
+    pointer-events: none; font-size: 12px;
+  }
+
+  /* Hint под полем */
+  .hint {
+    font-size: 11px; margin-top: 4px;
+    color: #E07070; display: none;
+  }
+  .hint.show { display: block; }
+
+  /* Итоговая карточка */
+  .summary-card {
+    background: #122845; border: 1px solid #2A4A6A;
+    border-radius: 12px; padding: 14px; margin: 16px 0;
+    display: none;
+  }
+  .summary-card.show { display: block; }
+  .sum-title { font-size: 12px; font-weight: 700; color: #4DA8DA;
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .sum-row {
+    display: flex; justify-content: space-between;
+    font-size: 13px; padding: 5px 0;
+    border-bottom: 1px solid #1A3555;
+  }
+  .sum-row:last-child { border-bottom: none; }
+  .sum-row .sum-key { color: #607D9A; }
+  .sum-row .sum-val { color: #E8F4FF; font-weight: 600; }
+
+  /* Кнопка */
+  .btn-primary {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, #1A5276, #2E86C1);
+    border: none; border-radius: 12px; color: #fff;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    margin-top: 8px; transition: opacity 0.2s;
+  }
+  .btn-primary:active { opacity: 0.85; }
+  .btn-secondary {
+    width: 100%; padding: 12px; margin-top: 10px;
+    background: transparent; border: 1.5px solid #2A4A6A;
+    border-radius: 12px; color: #607D9A; font-size: 14px;
+    cursor: pointer; text-align: center;
+    text-decoration: none; display: block;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="back-btn" href="3_cabinet.html">‹</a>
+  <div class="topbar-logo">⚓ Водить.РФ</div>
+</div>
+
+<div class="scroll-content">
+
+  <div class="page-title">Запись на курс</div>
+  <div class="page-sub">Заполните форму — заявка поступит на согласование</div>
+
+  <!-- Выбор транспорта (по ТЗ: выпадающий список / карточки) -->
+  <div class="section-label">Вид транспорта</div>
+  <div class="transport-grid" id="transport-grid">
+    <div class="transport-card" onclick="selectTransport(this,'Катер')">
+      <div class="tc-icon">⛵</div>
+      <div class="tc-name">Катер</div>
+      <div class="tc-sub">Базовый курс</div>
+    </div>
+    <div class="transport-card" onclick="selectTransport(this,'Круизный лайнер')">
+      <div class="tc-icon">🚢</div>
+      <div class="tc-name">Лайнер</div>
+      <div class="tc-sub">Продвинутый</div>
+    </div>
+    <div class="transport-card" onclick="selectTransport(this,'Яхта')">
+      <div class="tc-icon">🌊</div>
+      <div class="tc-name">Яхта</div>
+      <div class="tc-sub">Парус / мотор</div>
+    </div>
+  </div>
+  <div class="hint" id="hint-transport">Выберите вид транспорта</div>
+  <input type="hidden" id="sel-transport" value="">
+
+  <div class="section-label">Дата и оплата</div>
+
+  <!-- Дата (по ТЗ: поле формата ДД.ММ.ГГГГ) -->
+  <div class="field">
+    <label>Предпочтительная дата начала</label>
+    <div class="input-wrap" id="wrap-date">
+      <span class="input-icon">📅</span>
+      <input type="text" id="inp-date" placeholder="ДД.ММ.ГГГГ" maxlength="10"
+             oninput="formatDate(this)" onblur="validateDate(this)">
+    </div>
+    <div class="hint" id="hint-date">Введите дату в формате ДД.ММ.ГГГГ</div>
+  </div>
+
+  <!-- Способ оплаты (по ТЗ: раскрывающийся список) -->
+  <div class="field">
+    <label>Способ оплаты</label>
+    <div class="input-wrap" id="wrap-pay">
+      <span class="input-icon">💳</span>
+      <select id="sel-pay" onchange="updateSummary()">
+        <option value="">— Выберите способ —</option>
+        <option value="Банковская карта">Банковская карта</option>
+        <option value="Наличные">Наличные</option>
+        <option value="СБП">СБП (Система быстрых платежей)</option>
+      </select>
+      <span class="select-arrow">▼</span>
+    </div>
+    <div class="hint" id="hint-pay">Выберите способ оплаты</div>
+  </div>
+
+  <!-- Итог -->
+  <div class="summary-card" id="summary">
+    <div class="sum-title">📋 Ваша заявка</div>
+    <div class="sum-row"><span class="sum-key">Транспорт</span><span class="sum-val" id="s-transport">—</span></div>
+    <div class="sum-row"><span class="sum-key">Дата начала</span><span class="sum-val" id="s-date">—</span></div>
+    <div class="sum-row"><span class="sum-key">Оплата</span><span class="sum-val" id="s-pay">—</span></div>
+    <div class="sum-row"><span class="sum-key">Статус</span>
+      <span class="sum-val" style="color:#C9A84C;">Новая</span></div>
+  </div>
+
+  <button class="btn-primary" onclick="doSubmit()">Отправить заявку</button>
+  <a class="btn-secondary" href="3_cabinet.html">Отмена</a>
+
+</div>
+
+<script>
+/* ===== Выбор транспорта ===== */
+function selectTransport(el, val) {
+  document.querySelectorAll('.transport-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('sel-transport').value = val;
+  document.getElementById('hint-transport').classList.remove('show');
+  updateSummary();
+}
+
+/* ===== Форматирование даты ДД.ММ.ГГГГ (по ТЗ) ===== */
+function formatDate(inp) {
+  let v = inp.value.replace(/\D/g,'');
+  if (v.length >= 3)  v = v.slice(0,2) + '.' + v.slice(2);
+  if (v.length >= 6)  v = v.slice(0,5) + '.' + v.slice(5,9);
+  inp.value = v;
+  updateSummary();
+}
+
+/* ===== Валидация даты ===== */
+function validateDate(inp) {
+  const v = inp.value;
+  const h = document.getElementById('hint-date');
+  const w = document.getElementById('wrap-date');
+  if (!v) { h.classList.remove('show'); w.classList.remove('err'); return; }
+
+  const m = v.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+  if (!m) {
+    h.textContent = 'Формат: ДД.ММ.ГГГГ'; h.classList.add('show');
+    w.classList.add('err'); return;
+  }
+  const d = new Date(+m[3], +m[2]-1, +m[1]);
+  const today = new Date(); today.setHours(0,0,0,0);
+  if (d < today) {
+    h.textContent = 'Дата не может быть в прошлом'; h.classList.add('show');
+    w.classList.add('err'); return;
+  }
+  h.classList.remove('show'); w.classList.remove('err');
+}
+
+/* ===== Обновление итога ===== */
+function updateSummary() {
+  const t = document.getElementById('sel-transport').value;
+  const d = document.getElementById('inp-date').value;
+  const p = document.getElementById('sel-pay').value;
+  const summary = document.getElementById('summary');
+
+  document.getElementById('s-transport').textContent = t || '—';
+  document.getElementById('s-date').textContent      = d || '—';
+  document.getElementById('s-pay').textContent       = p || '—';
+
+  if (t || d || p) summary.classList.add('show');
+}
+
+/* ===== Отправка заявки ===== */
+function doSubmit() {
+  const session = JSON.parse(localStorage.getItem('vr_session') || '{}');
+  if (!session.username) { window.location.href = '2_login.html'; return; }
+
+  const t = document.getElementById('sel-transport').value;
+  const d = document.getElementById('inp-date').value;
+  const p = document.getElementById('sel-pay').value;
+  let ok = true;
+
+  if (!t) {
+    document.getElementById('hint-transport').classList.add('show'); ok = false;
+  }
+  if (!d || !/^(\d{2})\.(\d{2})\.(\d{4})$/.test(d)) {
+    document.getElementById('hint-date').textContent = 'Введите дату в формате ДД.ММ.ГГГГ';
+    document.getElementById('hint-date').classList.add('show');
+    document.getElementById('wrap-date').classList.add('err'); ok = false;
+  }
+  if (!p) {
+    document.getElementById('hint-pay').classList.add('show');
+    document.getElementById('wrap-pay').classList.add('err'); ok = false;
+  }
+  if (!ok) return;
+
+  const apps = JSON.parse(localStorage.getItem('vr_apps') || '[]');
+  const newId = '#' + String(apps.length + 1).padStart(3,'0');
+  apps.push({ id: newId, username: session.username, transport: t, date: d, pay: p, status: 'new', review: null });
+  localStorage.setItem('vr_apps', JSON.stringify(apps));
+  window.location.href = '3_cabinet.html';
+}
+</script>
+</body>
+</html>
