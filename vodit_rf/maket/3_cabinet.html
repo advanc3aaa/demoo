@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=390px, initial-scale=1.0">
+<title>Личный кабинет — Водить.РФ</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    background: #050F1A;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px 0;
+  }
+
+  body {
+    width: 390px;
+    height: 844px;
+    background: #0B1F35;
+    color: #E8F4FF;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    border: 1px solid #2A4A6A;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Шапка */
+  .topbar {
+    background: #122845;
+    border-bottom: 1px solid #2A4A6A;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    border-radius: 16px 16px 0 0;
+  }
+  .topbar-logo { font-size: 16px; font-weight: 700; color: #7ECBFF; }
+  .btn-logout {
+    font-size: 12px; color: #607D9A;
+    border: 1px solid #2A4A6A; padding: 5px 12px;
+    border-radius: 16px; cursor: pointer; background: transparent;
+  }
+
+  /* Слайдер (по ТЗ: добавьте слайдер) */
+  .slider {
+    position: relative;
+    width: 100%;
+    height: 160px;
+    flex-shrink: 0;
+    overflow: hidden;
+    background: #122845;
+  }
+  .slide {
+    position: absolute; inset: 0;
+    opacity: 0; transition: opacity 0.6s ease;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 16px;
+  }
+  .slide.active { opacity: 1; }
+  .slide-icon { font-size: 36px; margin-bottom: 8px; }
+  .slide-title { font-size: 15px; font-weight: 700; color: #7ECBFF; margin-bottom: 4px; }
+  .slide-desc  { font-size: 12px; color: #607D9A; }
+
+  .slide-bg-1 { background: linear-gradient(135deg, #0B2D4A, #1A5276); }
+  .slide-bg-2 { background: linear-gradient(135deg, #0B3D2A, #1A7248); }
+  .slide-bg-3 { background: linear-gradient(135deg, #2A1F0B, #6B4E1A); }
+  .slide-bg-4 { background: linear-gradient(135deg, #2A0B0B, #7A2020); }
+
+  /* Кнопки слайдера */
+  .sl-btn {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    background: rgba(10,31,53,0.7); border: 1px solid #2A4A6A;
+    color: #7ECBFF; width: 28px; height: 28px; border-radius: 50%;
+    font-size: 14px; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; z-index: 10; transition: 0.15s;
+  }
+  .sl-btn:hover { background: rgba(77,168,218,0.3); }
+  .sl-btn.prev { left: 8px; }
+  .sl-btn.next { right: 8px; }
+
+  /* Точки */
+  .sl-dots {
+    position: absolute; bottom: 8px; left: 0; right: 0;
+    display: flex; justify-content: center; gap: 5px; z-index: 10;
+  }
+  .sl-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(126,203,255,0.3); cursor: pointer; transition: 0.3s;
+  }
+  .sl-dot.active { background: #7ECBFF; }
+
+  /* Приветствие */
+  .greeting {
+    padding: 12px 16px 6px;
+    flex-shrink: 0;
+  }
+  .greeting h2 { font-size: 16px; font-weight: 700; color: #7ECBFF; }
+  .greeting p  { font-size: 12px; color: #607D9A; margin-top: 2px; }
+
+  /* Заголовок секции + кнопка */
+  .section-head {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px 6px;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-size: 12px; font-weight: 700;
+    color: #4DA8DA; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .btn-add {
+    background: linear-gradient(135deg, #1A5276, #2E86C1);
+    border: none; border-radius: 20px;
+    padding: 6px 14px; font-size: 12px; font-weight: 700;
+    color: #fff; cursor: pointer; text-decoration: none;
+    transition: opacity 0.2s;
+  }
+  .btn-add:active { opacity: 0.8; }
+
+  /* Скролл-список заявок */
+  .scroll-content {
+    flex: 1; overflow-y: auto; padding: 4px 12px 12px;
+  }
+  .scroll-content::-webkit-scrollbar { width: 3px; }
+  .scroll-content::-webkit-scrollbar-thumb { background: #2A4A6A; border-radius: 10px; }
+
+  /* Карточка заявки */
+  .app-card {
+    background: #122845;
+    border: 1px solid #2A4A6A;
+    border-radius: 12px; padding: 14px; margin-bottom: 8px;
+  }
+  .app-top {
+    display: flex; justify-content: space-between;
+    align-items: flex-start; margin-bottom: 10px;
+  }
+  .app-transport { font-size: 15px; font-weight: 700; color: #E8F4FF; }
+  .app-id { font-size: 10px; color: #607D9A; margin-top: 2px; }
+
+  /* Бейджи статусов */
+  .badge {
+    padding: 3px 9px; border-radius: 12px;
+    font-size: 10px; font-weight: 700; text-transform: uppercase; white-space: nowrap;
+  }
+  .b-new     { background: rgba(201,168,76,0.15);  color: #C9A84C; }
+  .b-study   { background: rgba(77,168,218,0.15);  color: #4DA8DA; }
+  .b-done    { background: rgba(109,191,158,0.15); color: #6DBF9E; }
+
+  /* Детали */
+  .app-info {
+    font-size: 12px; color: #607D9A;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .app-info span { color: #E8F4FF; }
+
+  /* Блок отзыва */
+  .review-block { margin-top: 10px; border-top: 1px solid #2A4A6A; padding-top: 10px; }
+  .review-existing {
+    font-size: 12px; color: #6DBF9E;
+    font-style: italic;
+  }
+  .review-form { display: flex; gap: 6px; }
+  .review-form input {
+    flex: 1; background: #1A3555; border: 1px solid #2A4A6A;
+    border-radius: 8px; padding: 7px 10px; color: #E8F4FF;
+    font-size: 12px; outline: none;
+  }
+  .review-form input:focus { border-color: #4DA8DA; }
+  .review-form button {
+    background: #1A5276; border: none; border-radius: 8px;
+    padding: 7px 10px; color: #fff; font-size: 12px;
+    font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .review-locked { font-size: 11px; color: #3A5878; }
+
+  /* Пустой список */
+  .empty-state {
+    text-align: center; padding: 40px 20px; color: #607D9A; font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Шапка -->
+<div class="topbar">
+  <div class="topbar-logo">⚓ Водить.РФ</div>
+  <button class="btn-logout" onclick="doLogout()">Выйти</button>
+</div>
+
+<!-- Слайдер (по ТЗ) -->
+<div class="slider" id="slider">
+  <div class="slide slide-bg-1 active">
+    <div class="slide-icon">⛵</div>
+    <div class="slide-title">Курсы вождения катера</div>
+    <div class="slide-desc">Освойте управление моторным катером с нуля</div>
+  </div>
+  <div class="slide slide-bg-2">
+    <div class="slide-icon">🚢</div>
+    <div class="slide-title">Круизные лайнеры</div>
+    <div class="slide-desc">Профессиональный курс для речных судов</div>
+  </div>
+  <div class="slide slide-bg-3">
+    <div class="slide-icon">⛵</div>
+    <div class="slide-title">Управление яхтой</div>
+    <div class="slide-desc">Парусные и моторные яхты — ваш выбор</div>
+  </div>
+  <div class="slide slide-bg-4">
+    <div class="slide-icon">🎓</div>
+    <div class="slide-title">Запишитесь сейчас</div>
+    <div class="slide-desc">Начните обучение в удобное для вас время</div>
+  </div>
+  <button class="sl-btn prev" onclick="slidePrev()">‹</button>
+  <button class="sl-btn next" onclick="slideNext()">›</button>
+  <div class="sl-dots" id="sl-dots"></div>
+</div>
+
+<!-- Приветствие -->
+<div class="greeting">
+  <h2 id="greet-name">Добрый день!</h2>
+  <p id="greet-sub">Ваши заявки на обучение</p>
+</div>
+
+<!-- Заголовок секции + кнопка -->
+<div class="section-head">
+  <div class="section-title">Мои заявки</div>
+  <a class="btn-add" href="4_booking.html">+ Новая заявка</a>
+</div>
+
+<!-- Список -->
+<div class="scroll-content" id="app-list">
+  <div class="empty-state">Загрузка...</div>
+</div>
+
+<script>
+/* ===== Слайдер (по ТЗ: авто 3 сек, вперёд/назад) ===== */
+const slides = document.querySelectorAll('.slide');
+const dotsEl = document.getElementById('sl-dots');
+let cur = 0, slTimer;
+
+slides.forEach((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'sl-dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => { goSlide(i); resetTimer(); };
+  dotsEl.appendChild(d);
+});
+
+function goSlide(n) {
+  slides[cur].classList.remove('active');
+  dotsEl.children[cur].classList.remove('active');
+  cur = (n + slides.length) % slides.length;
+  slides[cur].classList.add('active');
+  dotsEl.children[cur].classList.add('active');
+}
+function slidePrev() { goSlide(cur - 1); resetTimer(); }
+function slideNext() { goSlide(cur + 1); resetTimer(); }
+function resetTimer() {
+  clearInterval(slTimer);
+  slTimer = setInterval(() => goSlide(cur + 1), 3000);
+}
+resetTimer();
+
+/* ===== Сессия ===== */
+const session = JSON.parse(localStorage.getItem('vr_session') || '{}');
+if (!session.username) window.location.href = '2_login.html';
+
+const fio = session.fio || session.username;
+document.getElementById('greet-name').textContent = 'Добрый день, ' + fio.split(' ')[1] + '!';
+document.getElementById('greet-sub').textContent   = 'Ваши заявки на обучение';
+
+/* ===== Данные заявок ===== */
+const DEMO_APPS = [
+  { id: '#001', username: 'ivanov26', transport: 'Катер',           date: '15.06.2026', pay: 'Банковская карта', status: 'study', review: null },
+  { id: '#002', username: 'ivanov26', transport: 'Яхта',            date: '22.07.2026', pay: 'Наличные',         status: 'new',   review: null },
+  { id: '#003', username: 'petrova8', transport: 'Круизный лайнер', date: '10.04.2026', pay: 'Банковская карта', status: 'done',  review: 'Отличный курс, рекомендую!' },
+];
+
+function getApps() {
+  let apps = JSON.parse(localStorage.getItem('vr_apps') || '[]');
+  if (apps.length === 0) {
+    apps = DEMO_APPS;
+    localStorage.setItem('vr_apps', JSON.stringify(apps));
+  }
+  return apps;
+}
+
+const STATUS_NAMES  = { new: 'Новая', study: 'Идёт обучение', done: 'Обучение завершено' };
+const STATUS_CLASSES = { new: 'b-new', study: 'b-study', done: 'b-done' };
+
+/* ===== Рендер заявок ===== */
+function render() {
+  const apps = getApps().filter(a => a.username === session.username);
+  const list = document.getElementById('app-list');
+
+  if (apps.length === 0) {
+    list.innerHTML = '<div class="empty-state">У вас пока нет заявок.<br>Нажмите «+ Новая заявка»</div>';
+    return;
+  }
+
+  list.innerHTML = [...apps].reverse().map(a => `
+    <div class="app-card">
+      <div class="app-top">
+        <div>
+          <div class="app-transport">${a.transport}</div>
+          <div class="app-id">Заявка ${a.id}</div>
+        </div>
+        <div class="badge ${STATUS_CLASSES[a.status]}">${STATUS_NAMES[a.status]}</div>
+      </div>
+      <div class="app-info">
+        <div>Дата начала: <span>${a.date}</span></div>
+        <div>Оплата: <span>${a.pay}</span></div>
+      </div>
+      <div class="review-block">
+        ${a.review
+          ? `<div class="review-existing">💬 "${a.review}"</div>`
+          : a.status === 'done'
+            ? `<div class="review-form">
+                 <input type="text" id="rv-${a.id}" placeholder="Ваш отзыв о курсе...">
+                 <button onclick="submitReview('${a.id}')">Отправить</button>
+               </div>`
+            : `<div class="review-locked">Отзыв доступен после завершения обучения</div>`
+        }
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ===== Отзыв (по ТЗ: только после изменения статуса) ===== */
+function submitReview(id) {
+  const inp = document.getElementById('rv-' + id);
+  const text = inp.value.trim();
+  if (!text) { inp.style.borderColor = '#E07070'; return; }
+
+  const apps = getApps();
+  const app = apps.find(a => a.id === id);
+  if (app) { app.review = text; localStorage.setItem('vr_apps', JSON.stringify(apps)); }
+  render();
+}
+
+/* ===== Выход ===== */
+function doLogout() {
+  localStorage.removeItem('vr_session');
+  window.location.href = '2_login.html';
+}
+
+render();
+</script>
+</body>
+</html>

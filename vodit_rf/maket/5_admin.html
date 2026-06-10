@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=390px, initial-scale=1.0">
+<title>Панель администратора — Водить.РФ</title>
+<style>
+  /* =====================================================
+     ЦВЕТОВАЯ СХЕМА — Водить.РФ (морской синий)
+     --dark:        #0B1F35  — основной фон телефона
+     --card:        #122845  — фон карточек и шапки
+     --surface:     #1A3555  — фон элементов управления
+     --border:      #2A4A6A  — рамки
+     --accent:      #4DA8DA  — акцентный синий
+     --gold:        #C9A84C  — статус Новая
+     --teal:        #6DBF9E  — статус завершено
+     --text:        #E8F4FF  — основной текст
+     --muted:       #607D9A  — вторичный текст
+     ===================================================== */
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    background: #050F1A;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px 0;
+  }
+
+  body {
+    width: 390px; height: 844px;
+    background: #0B1F35; color: #E8F4FF;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    border: 1px solid #2A4A6A; border-radius: 16px;
+    overflow: hidden; display: flex; flex-direction: column;
+    position: relative;
+  }
+
+  /* Шапка */
+  .topbar {
+    background: #122845; border-bottom: 1px solid #2A4A6A;
+    padding: 12px 16px; display: flex; align-items: center;
+    justify-content: space-between; flex-shrink: 0;
+    border-radius: 16px 16px 0 0;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 8px; }
+  .topbar-logo { font-size: 16px; font-weight: 700; color: #7ECBFF; }
+  .admin-badge {
+    background: rgba(77,168,218,0.15); border: 1px solid #4DA8DA;
+    border-radius: 20px; padding: 3px 10px; font-size: 10px;
+    color: #4DA8DA; font-weight: 700; letter-spacing: 1px;
+  }
+  .btn-logout {
+    font-size: 12px; color: #607D9A;
+    border: 1px solid #2A4A6A; padding: 5px 12px;
+    border-radius: 16px; cursor: pointer; background: transparent;
+  }
+
+  /* Статистика */
+  .stats-row {
+    display: flex; gap: 6px; padding: 10px 12px 0; flex-shrink: 0;
+  }
+  .stat-card {
+    flex: 1; background: #122845; border: 1px solid #2A4A6A;
+    border-radius: 10px; padding: 10px 6px; text-align: center;
+  }
+  .stat-num  { font-size: 20px; font-weight: 700; }
+  .stat-lbl  { font-size: 10px; color: #607D9A; margin-top: 2px; }
+
+  /* Фильтры (по ТЗ) */
+  .filters {
+    display: flex; gap: 6px; padding: 10px 12px 0;
+    overflow-x: auto; flex-shrink: 0;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .filter-btn {
+    padding: 7px 14px; border-radius: 20px; font-size: 12px;
+    font-weight: 600; border: 1px solid #2A4A6A;
+    background: #1A3555; color: #607D9A;
+    cursor: pointer; white-space: nowrap; transition: 0.15s;
+  }
+  .filter-btn.act {
+    background: rgba(77,168,218,0.15);
+    border-color: #4DA8DA; color: #4DA8DA;
+  }
+
+  /* Сортировка (по ТЗ) */
+  .sort-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px 6px; flex-shrink: 0;
+  }
+  .sort-label { font-size: 11px; color: #607D9A; }
+  .sort-sel {
+    background: #1A3555; border: 1px solid #2A4A6A;
+    border-radius: 8px; padding: 6px 10px;
+    color: #E8F4FF; font-size: 12px; outline: none;
+  }
+
+  /* Список заявок */
+  .scroll-content {
+    flex: 1; overflow-y: auto; padding: 6px 12px 10px;
+  }
+  .scroll-content::-webkit-scrollbar { width: 3px; }
+  .scroll-content::-webkit-scrollbar-thumb { background: #2A4A6A; border-radius: 10px; }
+
+  /* Карточка заявки */
+  .app-card {
+    background: #122845; border: 1px solid #2A4A6A;
+    border-radius: 12px; padding: 14px; margin-bottom: 8px;
+  }
+  .app-top {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; margin-bottom: 10px;
+  }
+  .app-name { font-size: 14px; font-weight: 700; color: #E8F4FF; }
+  .app-id   { font-size: 10px; color: #607D9A; margin-top: 2px; }
+
+  /* Бейджи */
+  .badge {
+    padding: 3px 9px; border-radius: 12px; font-size: 10px;
+    font-weight: 700; text-transform: uppercase; white-space: nowrap;
+  }
+  .b-new   { background: rgba(201,168,76,0.15);  color: #C9A84C; }
+  .b-study { background: rgba(77,168,218,0.15);  color: #4DA8DA; }
+  .b-done  { background: rgba(109,191,158,0.15); color: #6DBF9E; }
+
+  /* Инфо */
+  .app-info {
+    font-size: 12px; color: #607D9A;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .app-info span { color: #E8F4FF; }
+
+  /* Кнопки действий */
+  .app-actions {
+    display: flex; gap: 6px;
+    margin-top: 12px; border-top: 1px solid #2A4A6A; padding-top: 10px;
+  }
+  .act-btn {
+    flex: 1; padding: 9px 6px; border-radius: 8px;
+    font-size: 11px; font-weight: 600; border: 1px solid;
+    cursor: pointer; text-align: center; transition: 0.15s;
+    background: transparent;
+  }
+  .act-study { border-color: #4DA8DA; color: #4DA8DA; }
+  .act-study:hover { background: rgba(77,168,218,0.1); }
+  .act-done  { border-color: #6DBF9E; color: #6DBF9E; }
+  .act-done:hover  { background: rgba(109,191,158,0.1); }
+
+  /* Пагинация (по ТЗ) */
+  .pagination {
+    display: flex; justify-content: center; align-items: center;
+    gap: 5px; padding: 10px 0 6px; flex-shrink: 0;
+  }
+  .pg-btn {
+    width: 30px; height: 30px; border-radius: 7px;
+    background: #1A3555; border: 1px solid #2A4A6A;
+    color: #607D9A; font-size: 13px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: 0.15s;
+  }
+  .pg-btn.act {
+    background: rgba(77,168,218,0.15);
+    border-color: #4DA8DA; color: #4DA8DA; font-weight: 700;
+  }
+
+  /* Всплывающее уведомление (по ТЗ) */
+  .notif {
+    position: absolute; bottom: 70px; left: 50%;
+    transform: translateX(-50%);
+    background: #122845; border: 1px solid #4DA8DA;
+    border-radius: 10px; padding: 10px 18px;
+    font-size: 13px; color: #7ECBFF; font-weight: 600;
+    white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    z-index: 200; opacity: 0; transition: opacity 0.25s;
+    pointer-events: none;
+  }
+  .notif.show { opacity: 1; }
+
+  .empty-state {
+    text-align: center; padding: 30px 20px;
+    color: #607D9A; font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Шапка -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo">⚓ Водить.РФ</div>
+    <div class="admin-badge">ADMIN</div>
+  </div>
+  <button class="btn-logout" onclick="doLogout()">Выйти</button>
+</div>
+
+<!-- Статистика -->
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-num" id="st-all">0</div>
+    <div class="stat-lbl">Всего</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" style="color:#C9A84C" id="st-new">0</div>
+    <div class="stat-lbl">Новые</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" style="color:#4DA8DA" id="st-study">0</div>
+    <div class="stat-lbl">Обучаются</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" style="color:#6DBF9E" id="st-done">0</div>
+    <div class="stat-lbl">Завершены</div>
+  </div>
+</div>
+
+<!-- Фильтры (по ТЗ) -->
+<div class="filters">
+  <button class="filter-btn act" onclick="setFilter(this,'all')">Все</button>
+  <button class="filter-btn" onclick="setFilter(this,'new')">Новые</button>
+  <button class="filter-btn" onclick="setFilter(this,'study')">Обучаются</button>
+  <button class="filter-btn" onclick="setFilter(this,'done')">Завершены</button>
+</div>
+
+<!-- Сортировка (по ТЗ) -->
+<div class="sort-row">
+  <span class="sort-label">Сортировка:</span>
+  <select class="sort-sel" onchange="setSort(this.value)">
+    <option value="id_desc">По номеру (новые)</option>
+    <option value="id_asc">По номеру (старые)</option>
+    <option value="name">По имени А–Я</option>
+    <option value="transport">По транспорту</option>
+    <option value="status">По статусу</option>
+  </select>
+</div>
+
+<!-- Список -->
+<div class="scroll-content">
+  <div id="list"></div>
+  <!-- Пагинация (по ТЗ) -->
+  <div class="pagination" id="pagination"></div>
+</div>
+
+<!-- Всплывающее уведомление (по ТЗ) -->
+<div class="notif" id="notif"></div>
+
+<script>
+/* ===== Демо-данные ===== */
+const DEMO_APPS = [
+  { id:'#001', username:'ivanov26',  name:'Иванов Иван Иванович',      transport:'Катер',           date:'15.06.2026', pay:'Банковская карта', status:'study', review: null },
+  { id:'#002', username:'ivanov26',  name:'Иванов Иван Иванович',      transport:'Яхта',            date:'22.07.2026', pay:'Наличные',         status:'new',   review: null },
+  { id:'#003', username:'petrova8',  name:'Петрова Мария Сергеевна',   transport:'Круизный лайнер', date:'10.04.2026', pay:'Банковская карта', status:'done',  review: 'Отличный курс!' },
+  { id:'#004', username:'novikov',   name:'Новиков Сергей Андреевич',  transport:'Катер',           date:'01.07.2026', pay:'СБП',              status:'new',   review: null },
+  { id:'#005', username:'kozlova',   name:'Козлова Дарья Олеговна',    transport:'Яхта',            date:'05.07.2026', pay:'Наличные',         status:'new',   review: null },
+];
+
+function getApps() {
+  let apps = JSON.parse(localStorage.getItem('vr_apps') || '[]');
+  if (apps.length === 0) {
+    // Дополняем демо-данными с именами
+    apps = DEMO_APPS;
+    localStorage.setItem('vr_apps', JSON.stringify(apps));
+  }
+  // Убеждаемся что у всех записей есть имя
+  apps = apps.map(a => ({
+    ...a,
+    name: a.name || (a.username + ' (пользователь)')
+  }));
+  return apps;
+}
+
+/* ===== Состояние ===== */
+let curFilter = 'all';
+let curSort   = 'id_desc';
+const PAGE_SIZE = 3;
+let curPage   = 1;
+
+const S_NAMES   = { new: 'Новая', study: 'Идёт обучение', done: 'Обучение завершено' };
+const S_CLASSES = { new: 'b-new', study: 'b-study', done: 'b-done' };
+
+/* ===== Фильтр ===== */
+function setFilter(btn, f) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('act'));
+  btn.classList.add('act');
+  curFilter = f; curPage = 1; render();
+}
+
+/* ===== Сортировка ===== */
+function setSort(val) {
+  curSort = val; curPage = 1; render();
+  showNotif('✓ Сортировка применена');
+}
+
+/* ===== Рендер ===== */
+function render() {
+  let apps = getApps();
+
+  // Статистика
+  document.getElementById('st-all').textContent   = apps.length;
+  document.getElementById('st-new').textContent   = apps.filter(a => a.status==='new').length;
+  document.getElementById('st-study').textContent = apps.filter(a => a.status==='study').length;
+  document.getElementById('st-done').textContent  = apps.filter(a => a.status==='done').length;
+
+  // Фильтр
+  if (curFilter !== 'all') apps = apps.filter(a => a.status === curFilter);
+
+  // Сортировка
+  const sorted = [...apps];
+  if (curSort === 'id_desc')   sorted.reverse();
+  if (curSort === 'name')      sorted.sort((a,b) => a.name.localeCompare(b.name,'ru'));
+  if (curSort === 'transport') sorted.sort((a,b) => a.transport.localeCompare(b.transport,'ru'));
+  if (curSort === 'status')    sorted.sort((a,b) => a.status.localeCompare(b.status));
+
+  // Пагинация
+  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
+  if (curPage > totalPages) curPage = totalPages;
+  const pageApps = sorted.slice((curPage-1)*PAGE_SIZE, curPage*PAGE_SIZE);
+
+  const list = document.getElementById('list');
+  if (pageApps.length === 0) {
+    list.innerHTML = '<div class="empty-state">Заявок не найдено.</div>';
+  } else {
+    list.innerHTML = pageApps.map(a => `
+      <div class="app-card">
+        <div class="app-top">
+          <div>
+            <div class="app-name">${a.name}</div>
+            <div class="app-id">ID: ${a.id} · ${a.transport}</div>
+          </div>
+          <div class="badge ${S_CLASSES[a.status]}">${S_NAMES[a.status]}</div>
+        </div>
+        <div class="app-info">
+          <div>Дата начала: <span>${a.date}</span></div>
+          <div>Оплата: <span>${a.pay}</span></div>
+          ${a.review ? `<div>Отзыв: <span style="color:#6DBF9E">"${a.review}"</span></div>` : ''}
+        </div>
+        ${a.status !== 'done' ? `
+        <div class="app-actions">
+          ${a.status === 'new'
+            ? `<button class="act-btn act-study" onclick="changeStatus('${a.id}','study')">Идёт обучение</button>`
+            : ''}
+          <button class="act-btn act-done" onclick="changeStatus('${a.id}','done')">Завершить</button>
+        </div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  renderPagination(totalPages);
+}
+
+/* ===== Пагинация (по ТЗ) ===== */
+function renderPagination(total) {
+  const pg = document.getElementById('pagination');
+  if (total <= 1) { pg.innerHTML = ''; return; }
+  let html = `<button class="pg-btn" onclick="goPage(${curPage-1})">‹</button>`;
+  for (let i = 1; i <= total; i++) {
+    html += `<button class="pg-btn ${i===curPage?'act':''}" onclick="goPage(${i})">${i}</button>`;
+  }
+  html += `<button class="pg-btn" onclick="goPage(${curPage+1})">›</button>`;
+  pg.innerHTML = html;
+}
+
+function goPage(n) {
+  const apps = getApps().filter(a => curFilter==='all' || a.status===curFilter);
+  const total = Math.max(1, Math.ceil(apps.length / PAGE_SIZE));
+  curPage = Math.max(1, Math.min(total, n));
+  render();
+}
+
+/* ===== Смена статуса ===== */
+function changeStatus(id, newStatus) {
+  const apps = getApps();
+  const app  = apps.find(a => a.id === id);
+  if (app) {
+    app.status = newStatus;
+    localStorage.setItem('vr_apps', JSON.stringify(apps));
+  }
+  render();
+  const msgs = { study: '⛵ Статус: Идёт обучение', done: '✓ Статус: Обучение завершено' };
+  showNotif(msgs[newStatus]);
+}
+
+/* ===== Всплывающее уведомление (по ТЗ) ===== */
+function showNotif(msg) {
+  const n = document.getElementById('notif');
+  n.textContent = msg;
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 2200);
+}
+
+/* ===== Выход ===== */
+function doLogout() {
+  localStorage.removeItem('vr_session');
+  window.location.href = '2_login.html';
+}
+
+/* Проверяем что пользователь — администратор */
+const session = JSON.parse(localStorage.getItem('vr_session') || '{}');
+if (!session.username || session.role_id !== 1) {
+  window.location.href = '2_login.html';
+}
+
+render();
+</script>
+</body>
+</html>

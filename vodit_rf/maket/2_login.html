@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=390px, initial-scale=1.0">
+<title>Вход — Водить.РФ</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    background: #050F1A;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px 0;
+  }
+
+  body {
+    width: 390px;
+    min-height: 844px;
+    background: #0B1F35;
+    color: #E8F4FF;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    border: 1px solid #2A4A6A;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 32px 24px;
+  }
+
+  /* Логотип */
+  .logo-wrap {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .logo {
+    font-size: 36px;
+    font-weight: 900;
+    color: #7ECBFF;
+    letter-spacing: 1px;
+  }
+  .logo span { color: #4DA8DA; }
+  .logo-sub {
+    font-size: 11px;
+    color: #607D9A;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  /* Карточка формы */
+  .card {
+    width: 100%;
+    background: #122845;
+    border: 1px solid #2A4A6A;
+    border-radius: 16px;
+    padding: 28px 22px;
+  }
+  .card h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #7ECBFF;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  /* Поле ввода */
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 11px;
+    color: #607D9A;
+    font-weight: 600;
+    margin-bottom: 5px;
+    letter-spacing: 0.3px;
+  }
+  .input-wrap { position: relative; }
+  .input-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 15px;
+    color: #607D9A;
+    pointer-events: none;
+  }
+  .input-wrap input {
+    width: 100%;
+    background: #1A3555;
+    border: 1.5px solid #2A4A6A;
+    border-radius: 10px;
+    padding: 12px 12px 12px 36px;
+    color: #E8F4FF;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .input-wrap input::placeholder { color: #3A5878; }
+  .input-wrap input:focus { border-color: #4DA8DA; }
+  .input-wrap.err input { border-color: #E07070; }
+
+  /* Алерт */
+  .alert {
+    background: rgba(224,112,112,0.12);
+    border: 1px solid #E07070;
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 13px;
+    color: #E07070;
+    margin-bottom: 16px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+  .alert.show { display: flex; }
+
+  /* Кнопка */
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #1A5276, #2E86C1);
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 4px;
+    letter-spacing: 0.3px;
+    transition: opacity 0.2s;
+  }
+  .btn-primary:active { opacity: 0.85; }
+
+  /* Ссылка */
+  .bottom-link {
+    text-align: center;
+    font-size: 13px;
+    color: #607D9A;
+    margin-top: 18px;
+  }
+  .bottom-link a { color: #4DA8DA; font-weight: 600; text-decoration: none; }
+
+  /* Подсказка для демо */
+  .demo-hint {
+    margin-top: 20px;
+    background: rgba(77,168,218,0.08);
+    border: 1px solid #2A4A6A;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 11px;
+    color: #607D9A;
+    text-align: center;
+    line-height: 1.6;
+  }
+  .demo-hint b { color: #4DA8DA; }
+</style>
+</head>
+<body>
+
+<div class="logo-wrap">
+  <div class="logo">⚓ Водить<span>.РФ</span></div>
+  <div class="logo-sub">Вход в систему</div>
+</div>
+
+<div class="card">
+  <h2>Авторизация</h2>
+
+  <!-- Алерт с ошибкой (по ТЗ) -->
+  <div class="alert" id="alert-err">
+    <span>⚠️</span>
+    <span id="alert-text">Неверный логин или пароль</span>
+  </div>
+
+  <div class="field">
+    <label>Логин</label>
+    <div class="input-wrap" id="wrap-login">
+      <span class="input-icon">👤</span>
+      <input type="text" id="inp-login" placeholder="Введите логин"
+             oninput="clearErr()" onkeydown="enterSub(event)">
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Пароль</label>
+    <div class="input-wrap" id="wrap-pass">
+      <span class="input-icon">🔒</span>
+      <input type="password" id="inp-pass" placeholder="Введите пароль"
+             oninput="clearErr()" onkeydown="enterSub(event)">
+    </div>
+  </div>
+
+  <button class="btn-primary" onclick="doLogin()">Войти</button>
+</div>
+
+<div class="bottom-link">
+  Ещё не зарегистрированы? <a href="1_register.html">Регистрация</a>
+</div>
+
+<div class="demo-hint">
+  <b>Администратор:</b> Admin26 / Demo20<br>
+  <b>Пользователь:</b> ivanov26 / pass1234
+</div>
+
+<script>
+/* Стартовые данные */
+const DEMO_USERS = [
+  { username: 'Admin26',  password: 'Demo20',   role_id: 1,
+    last_name: 'Администратов', first_name: 'Админ', middle_name: 'Adminович' },
+  { username: 'ivanov26', password: 'pass1234', role_id: 2,
+    last_name: 'Иванов', first_name: 'Иван', middle_name: 'Иванович' },
+  { username: 'petrova8', password: 'pass5678', role_id: 2,
+    last_name: 'Петрова', first_name: 'Мария', middle_name: 'Сергеевна' },
+];
+
+function getUsers() {
+  let users = JSON.parse(localStorage.getItem('vr_users') || '[]');
+  if (users.length === 0) {
+    localStorage.setItem('vr_users', JSON.stringify(DEMO_USERS));
+    return DEMO_USERS;
+  }
+  // Гарантируем наличие Admin26
+  if (!users.find(u => u.username === 'Admin26')) {
+    users = [...DEMO_USERS, ...users];
+    localStorage.setItem('vr_users', JSON.stringify(users));
+  }
+  return users;
+}
+
+function clearErr() {
+  document.getElementById('alert-err').classList.remove('show');
+  document.getElementById('wrap-login').classList.remove('err');
+  document.getElementById('wrap-pass').classList.remove('err');
+}
+
+function enterSub(e) { if (e.key === 'Enter') doLogin(); }
+
+function doLogin() {
+  const login = document.getElementById('inp-login').value.trim();
+  const pass  = document.getElementById('inp-pass').value;
+
+  if (!login) {
+    showErr('Введите логин');
+    document.getElementById('wrap-login').classList.add('err');
+    return;
+  }
+  if (!pass) {
+    showErr('Введите пароль');
+    document.getElementById('wrap-pass').classList.add('err');
+    return;
+  }
+
+  const users = getUsers();
+  const user = users.find(u => u.username === login && u.password === pass);
+
+  if (user) {
+    localStorage.setItem('vr_session', JSON.stringify({ username: user.username, role_id: user.role_id,
+      fio: user.last_name + ' ' + user.first_name + ' ' + user.middle_name }));
+    window.location.href = user.role_id === 1 ? '5_admin.html' : '3_cabinet.html';
+  } else {
+    document.getElementById('wrap-login').classList.add('err');
+    document.getElementById('wrap-pass').classList.add('err');
+    showErr('Неверный логин или пароль');
+  }
+}
+
+function showErr(msg) {
+  document.getElementById('alert-text').textContent = msg;
+  document.getElementById('alert-err').classList.add('show');
+}
+</script>
+</body>
+</html>
