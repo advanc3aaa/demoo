@@ -15,12 +15,17 @@ if ($id_application <= 0) {
 }
 
 // Обработка смены статуса
+$save_error = false;
 if ($_SERVER['REQUEST_METHOD'] == "POST") {
     $id_status = (int)$_POST['id_status'];
-    $mysqli->query("UPDATE applications SET id_status = '$id_status'
+    $update_ok = $mysqli->query("UPDATE applications SET id_status = '$id_status'
                     WHERE id_application = '$id_application'");
-    header("Location: admin.php");
-    exit();
+    if ($update_ok) {
+        header("Location: admin.php");
+        exit();
+    } else {
+        $save_error = "Ошибка при сохранении: " . $mysqli->error;
+    }
 }
 
 // Данные заявки
@@ -36,7 +41,11 @@ if (!$app_result || $app_result->num_rows == 0) {
 }
 $app = $app_result->fetch_assoc();
 
-$statuses = $mysqli->query("SELECT * FROM statuses")->fetch_all(MYSQLI_ASSOC);
+$statuses_result = $mysqli->query("SELECT * FROM statuses");
+if (!$statuses_result) {
+    die("Ошибка загрузки статусов: " . $mysqli->error);
+}
+$statuses = $statuses_result->fetch_all(MYSQLI_ASSOC);
 ?>
 <!DOCTYPE html>
 <html lang="ru">
@@ -51,6 +60,10 @@ $statuses = $mysqli->query("SELECT * FROM statuses")->fetch_all(MYSQLI_ASSOC);
 
     <form method="post">
         <h3>Заявка #<?= $id_application ?></h3>
+
+        <?php if ($save_error): ?>
+            <p class="alert alert-danger"><?= htmlspecialchars($save_error) ?></p>
+        <?php endif; ?>
 
         <p><strong>Клиент:</strong>
             <?= htmlspecialchars(trim($app['last_name'] . " " . $app['first_name'] . " " . $app['middle_name'])) ?>

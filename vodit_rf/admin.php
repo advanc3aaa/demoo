@@ -31,7 +31,9 @@ $result = $mysqli->query("SELECT a.id_application, a.start_date, a.payment_metho
     <h2>Панель администратора</h2>
     <p><strong>Все заявки на обучение:</strong></p>
 
-    <?php if ($result && $result->num_rows > 0): ?>
+    <?php if (!$result): ?>
+        <p class="alert alert-danger">Ошибка загрузки заявок.<?= $mysqli->error ? ' ' . htmlspecialchars($mysqli->error) : '' ?></p>
+    <?php elseif ($result->num_rows > 0): ?>
         <table>
             <thead>
                 <tr>

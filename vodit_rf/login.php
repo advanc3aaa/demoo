@@ -8,6 +8,7 @@ if (is_authorized()) {
 }
 
 $error = false;
+$db_error = false;
 
 if ($_SERVER['REQUEST_METHOD'] == "POST") {
     $username = $mysqli->real_escape_string($_POST['username']);
@@ -16,7 +17,9 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     $result = $mysqli->query("SELECT id_user, role_id FROM users
                               WHERE username = '$username' AND password = '$password'");
 
-    if ($result && $result->num_rows == 1) {
+    if (!$result) {
+        $db_error = "Ошибка базы данных: " . $mysqli->error;
+    } elseif ($result->num_rows == 1) {
         $user = $result->fetch_assoc();
         authorize($user['id_user'], $user['role_id']);
         header("Location: " . ($user['role_id'] == 1 ? "admin.php" : "account.php"));
@@ -40,7 +43,9 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     <form method="post">
         <h3>Вход в систему</h3>
 
-        <?php if ($error): ?>
+        <?php if ($db_error): ?>
+            <p class="alert alert-danger"><?= htmlspecialchars($db_error) ?></p>
+        <?php elseif ($error): ?>
             <p class="alert alert-danger">Неверный логин или пароль.</p>
         <?php endif; ?>
 

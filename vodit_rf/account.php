@@ -11,10 +11,14 @@ $id_user = (int)get_session_user_id();
 
 // Данные пользователя
 $user_result = $mysqli->query("SELECT first_name, middle_name, last_name FROM users WHERE id_user = '$id_user'");
+if (!$user_result || $user_result->num_rows == 0) {
+    die("Ошибка загрузки профиля пользователя." . ($mysqli->error ? " " . $mysqli->error : ""));
+}
 $user_data   = $user_result->fetch_assoc();
 $fio = htmlspecialchars(trim($user_data['last_name'] . " " . $user_data['first_name'] . " " . $user_data['middle_name']));
 
 // Обработка отзыва (только при статусе "Обучение завершено" = 3)
+$review_error = false;
 if ($_SERVER['REQUEST_METHOD'] == "POST" && isset($_POST['add_review'])) {
     $id_application = (int)$_POST['id_application'];
     $review = $mysqli->real_escape_string(trim($_POST['review']));
@@ -23,15 +27,24 @@ if ($_SERVER['REQUEST_METHOD'] == "POST" && isset($_POST['add_review'])) {
                              WHERE id_application = '$id_application'
                              AND id_user = '$id_user'
                              AND id_status = 3");
-    if ($check && $check->num_rows > 0) {
-        $mysqli->query("UPDATE applications SET review = '$review'
+    if (!$check) {
+        $review_error = "Ошибка при проверке заявки: " . $mysqli->error;
+    } elseif ($check->num_rows > 0) {
+        $update_ok = $mysqli->query("UPDATE applications SET review = '$review'
                         WHERE id_application = '$id_application'");
+        if (!$update_ok) {
+            $review_error = "Ошибка при сохранении отзыва: " . $mysqli->error;
+        } else {
+            header("Location: account.php");
+            exit();
+        }
+    } else {
+        $review_error = "Заявка не найдена или отзыв недоступен.";
     }
-    header("Location: account.php");
-    exit();
 }
 
 // Все заявки пользователя
+$db_list_error = false;
 $requests = $mysqli->query("SELECT a.id_application, a.start_date, a.payment_method, a.review, a.id_status,
                                    t.transport_name,
                                    s.status_name
@@ -54,9 +67,15 @@ $requests = $mysqli->query("SELECT a.id_application, a.start_date, a.payment_met
 
     <h2>Добрый день, <?= $fio ?>!</h2>
 
+    <?php if ($review_error): ?>
+        <p class="alert alert-danger"><?= htmlspecialchars($review_error) ?></p>
+    <?php endif; ?>
+
     <p><strong>Ваши заявки на обучение:</strong></p>
 
-    <?php if ($requests && $requests->num_rows > 0): ?>
+    <?php if (!$requests): ?>
+        <p class="alert alert-danger">Ошибка загрузки заявок.<?= $mysqli->error ? ' ' . htmlspecialchars($mysqli->error) : '' ?></p>
+    <?php elseif ($requests->num_rows > 0): ?>
         <table>
             <thead>
                 <tr>

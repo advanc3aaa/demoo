@@ -7,19 +7,29 @@ if (!is_authorized()) {
     exit();
 }
 
+$submit_error = false;
+
 if ($_SERVER['REQUEST_METHOD'] == "POST") {
     $id_transport   = (int)$_POST["id_transport"];
     $start_date     = $mysqli->real_escape_string($_POST["start_date"]);
     $payment_method = $mysqli->real_escape_string($_POST["payment_method"]);
     $id_user        = (int)get_session_user_id();
 
-    $mysqli->query("INSERT INTO applications (id_user, id_transport, start_date, payment_method, id_status)
+    $insert_ok = $mysqli->query("INSERT INTO applications (id_user, id_transport, start_date, payment_method, id_status)
                     VALUES ('$id_user', '$id_transport', '$start_date', '$payment_method', 1)");
-    header("Location: account.php");
-    exit();
+    if ($insert_ok) {
+        header("Location: account.php");
+        exit();
+    } else {
+        $submit_error = "Ошибка при отправке заявки: " . $mysqli->error;
+    }
 }
 
-$transports = $mysqli->query("SELECT * FROM transport_types")->fetch_all(MYSQLI_ASSOC);
+$transport_result = $mysqli->query("SELECT * FROM transport_types");
+if (!$transport_result) {
+    die("Ошибка загрузки видов транспорта: " . $mysqli->error);
+}
+$transports = $transport_result->fetch_all(MYSQLI_ASSOC);
 ?>
 <!DOCTYPE html>
 <html lang="ru">
@@ -34,6 +44,10 @@ $transports = $mysqli->query("SELECT * FROM transport_types")->fetch_all(MYSQLI_
 
     <form method="post">
         <h3>Запись на курс обучения</h3>
+
+        <?php if ($submit_error): ?>
+            <p class="alert alert-danger"><?= htmlspecialchars($submit_error) ?></p>
+        <?php endif; ?>
 
         <label for="id_transport">Вид транспорта:</label>
         <select name="id_transport" id="id_transport" required>

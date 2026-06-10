@@ -23,13 +23,19 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     // Проверяем уникальность логина
     $check = $mysqli->query("SELECT id_user FROM users WHERE username = '$username'");
 
-    if ($check->num_rows == 0) {
+    if (!$check) {
+        $db_error = "Ошибка при проверке логина: " . $mysqli->error;
+    } elseif ($check->num_rows == 0) {
         $phone_digits = preg_replace('/\D/', '', $phone);
         if (strlen($phone_digits) == 11) {
-            $mysqli->query("INSERT INTO users (username, password, last_name, first_name, middle_name, birth_date, phone, email, role_id)
+            $insert_ok = $mysqli->query("INSERT INTO users (username, password, last_name, first_name, middle_name, birth_date, phone, email, role_id)
                             VALUES ('$username', '$password', '$last_name', '$first_name', '$middle_name', '$birth_date', '$phone_digits', '$email', 2)");
-            header("Location: login.php");
-            exit();
+            if ($insert_ok) {
+                header("Location: login.php");
+                exit();
+            } else {
+                $db_error = "Ошибка при регистрации: " . $mysqli->error;
+            }
         } else {
             $phone_incorrect = true;
         }
@@ -57,6 +63,10 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                pattern="^[a-zA-Z0-9]{6,20}$"
                placeholder="Только латиница и цифры (6–20 символов)"
                value="<?= isset($_POST['username']) ? htmlspecialchars($_POST['username']) : '' ?>">
+        <?php if (isset($db_error)): ?>
+            <p class="alert alert-danger"><?= htmlspecialchars($db_error) ?></p>
+        <?php endif; ?>
+
         <?php if ($user_exist): ?>
             <p class="alert alert-danger">Пользователь с таким логином уже существует.</p>
         <?php endif; ?>
